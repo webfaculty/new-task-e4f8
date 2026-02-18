@@ -3,211 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Creative Portfolio</title>
+    <title>Interactive Portfolio</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-    <script>
-        if (typeof THREE === 'undefined') {
-            console.error('Three.js failed to load from CDN');
-        }
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body>
     <div id="loader">
         <div class="loader-content">
-            <h1 class="loader-text">COOKING YOUR RAMEN... <span id="progress">0</span>%</h1>
-            <button id="start-btn" class="start-button" style="display: none;">START</button>
+            <h1 class="loader-text">LOADING APARTMENT... <span id="progress">0</span>%</h1>
+            <button id="start-btn" class="start-button" style="display: none;">ENTER</button>
         </div>
     </div>
 
     <div id="three-canvas"></div>
 
-    <nav class="main-nav">
-        <div class="nav-left">
-            <h2 class="site-title">CREATIVE PORTFOLIO</h2>
+    <div class="ui-overlay">
+        <div class="top-bar">
+            <h2 class="site-title">MY PORTFOLIO</h2>
+            <button id="reset-camera" class="ui-button">RESET VIEW</button>
         </div>
-        <div class="nav-right">
-            <a href="#home">HOME</a>
-            <a href="#about">ABOUT</a>
-            <a href="#work">WORK</a>
-            <a href="#contact">CONTACT</a>
-        </div>
-    </nav>
 
-    <div class="content-overlay">
-        <div class="scroll-indicator">
-            <span>SCROLL</span>
-            <div class="scroll-line"></div>
+        <div class="hotspots-info">
+            <p>Click on the glowing spots to explore</p>
+        </div>
+
+        <div class="controls-info">
+            <p>🖱️ DRAG to rotate • SCROLL to zoom • CLICK hotspots to view content</p>
         </div>
     </div>
 
-    <main class="main-content">
-        <section id="home" class="section hero-section">
-            <div class="hero-content">
-                <h1 class="hero-title">CREATIVE<br/>DEVELOPER</h1>
-                <p class="hero-subtitle">Crafting Digital Experiences</p>
-                <div class="hero-tags">
-                    <span class="tag">WEBGL</span>
-                    <span class="tag">3D</span>
-                    <span class="tag">INTERACTIVE</span>
-                </div>
+    <div id="content-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div class="modal-header">
+                <h2 id="modal-title"></h2>
+                <span id="modal-subtitle"></span>
             </div>
-        </section>
-
-        <section id="about" class="section about-section">
-            <div class="section-container">
-                <div class="section-header">
-                    <span class="section-number">01</span>
-                    <h2 class="section-title">ABOUT</h2>
-                </div>
-                <div class="about-content">
-                    <div class="about-text">
-                        <p class="about-paragraph">
-                            I'm a creative developer specializing in immersive web experiences. 
-                            With a passion for WebGL, Three.js, and modern web technologies, 
-                            I create visually stunning and performant digital experiences.
-                        </p>
-                        <p class="about-paragraph">
-                            My work combines technical expertise with artistic vision, 
-                            pushing the boundaries of what's possible on the web.
-                        </p>
-                    </div>
-                    <div class="skills-grid">
-                        <div class="skill-item">
-                            <h3>DEVELOPMENT</h3>
-                            <p>WebGL • GLSL • Three.js<br/>React • JavaScript • HTML/CSS</p>
-                        </div>
-                        <div class="skill-item">
-                            <h3>DESIGN</h3>
-                            <p>3D Animation • UI/UX<br/>Creative Coding • Shaders</p>
-                        </div>
-                        <div class="skill-item">
-                            <h3>TOOLS</h3>
-                            <p>Blender • After Effects<br/>Figma • Git</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="work" class="section work-section">
-            <div class="section-container">
-                <div class="section-header">
-                    <span class="section-number">02</span>
-                    <h2 class="section-title">SELECTED WORK</h2>
-                </div>
-                <div class="projects-grid">
-                    <div class="project-card" data-project="1">
-                        <div class="project-image">
-                            <div class="project-image-placeholder">
-                                <span>3D</span>
-                            </div>
-                        </div>
-                        <div class="project-info">
-                            <h3 class="project-title">Particle Universe</h3>
-                            <p class="project-desc">Interactive 3D particle system</p>
-                            <div class="project-tags">
-                                <span>WebGL</span>
-                                <span>GLSL</span>
-                                <span>2024</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="project-card" data-project="2">
-                        <div class="project-image">
-                            <div class="project-image-placeholder">
-                                <span>VR</span>
-                            </div>
-                        </div>
-                        <div class="project-info">
-                            <h3 class="project-title">Immersive Gallery</h3>
-                            <p class="project-desc">Virtual reality art exhibition</p>
-                            <div class="project-tags">
-                                <span>Three.js</span>
-                                <span>WebXR</span>
-                                <span>2023</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="project-card" data-project="3">
-                        <div class="project-image">
-                            <div class="project-image-placeholder">
-                                <span>UI</span>
-                            </div>
-                        </div>
-                        <div class="project-info">
-                            <h3 class="project-title">Fluid Interface</h3>
-                            <p class="project-desc">Liquid simulation UI components</p>
-                            <div class="project-tags">
-                                <span>React</span>
-                                <span>Canvas</span>
-                                <span>2023</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="project-card" data-project="4">
-                        <div class="project-image">
-                            <div class="project-image-placeholder">
-                                <span>AI</span>
-                            </div>
-                        </div>
-                        <div class="project-info">
-                            <h3 class="project-title">Neural Visualizer</h3>
-                            <p class="project-desc">Real-time AI data visualization</p>
-                            <div class="project-tags">
-                                <span>D3.js</span>
-                                <span>WebGL</span>
-                                <span>2024</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="contact" class="section contact-section">
-            <div class="section-container">
-                <div class="section-header">
-                    <span class="section-number">03</span>
-                    <h2 class="section-title">GET IN TOUCH</h2>
-                </div>
-                <div class="contact-content">
-                    <div class="contact-text">
-                        <p class="contact-intro">
-                            Have a project in mind or just want to chat?<br/>
-                            Let's create something amazing together.
-                        </p>
-                    </div>
-                    <div class="contact-links">
-                        <a href="mailto:hello@example.com" class="contact-link">
-                            <span class="link-label">EMAIL</span>
-                            <span class="link-value">hello@example.com</span>
-                        </a>
-                        <a href="https://twitter.com" target="_blank" class="contact-link">
-                            <span class="link-label">TWITTER</span>
-                            <span class="link-value">@creative_dev</span>
-                        </a>
-                        <a href="https://github.com" target="_blank" class="contact-link">
-                            <span class="link-label">GITHUB</span>
-                            <span class="link-value">github.com/creative</span>
-                        </a>
-                        <a href="https://linkedin.com" target="_blank" class="contact-link">
-                            <span class="link-label">LINKEDIN</span>
-                            <span class="link-value">linkedin.com/in/creative</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <footer class="footer">
-            <p>© 2024 CREATIVE PORTFOLIO — CRAFTED WITH PASSION</p>
-        </footer>
-    </main>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
