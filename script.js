@@ -166,6 +166,111 @@ function simulateLoading() {
     }, 200);
 }
 
+function handleSectionScroll() {
+    const sections = document.querySelectorAll('.section');
+    const navLinks = document.querySelectorAll('.nav-right a');
+    const scrollIndicator = document.querySelector('.scroll-indicator');
+    
+    const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.3
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                
+                const sectionId = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${sectionId}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+        });
+    }, observerOptions);
+
+    sections.forEach(section => {
+        observer.observe(section);
+    });
+
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+        const currentScroll = window.pageYOffset;
+        
+        if (currentScroll > 100) {
+            scrollIndicator.style.opacity = '0';
+        } else {
+            scrollIndicator.style.opacity = '1';
+        }
+        
+        lastScroll = currentScroll;
+    });
+}
+
+function initSmoothScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+}
+
+function initProjectCards() {
+    const projectCards = document.querySelectorAll('.project-card');
+    
+    projectCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            const projectId = this.getAttribute('data-project');
+            this.style.setProperty('--hover-intensity', '1.2');
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.setProperty('--hover-intensity', '1');
+        });
+
+        card.addEventListener('click', function() {
+            const projectId = this.getAttribute('data-project');
+            console.log(`Project ${projectId} clicked`);
+        });
+    });
+}
+
+function parallaxEffect() {
+    let ticking = false;
+    
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            window.requestAnimationFrame(() => {
+                const scrolled = window.pageYOffset;
+                const parallaxElements = document.querySelectorAll('.hero-content, .project-card');
+                
+                parallaxElements.forEach((el, index) => {
+                    const speed = 0.5;
+                    const yPos = -(scrolled * speed);
+                    if (el.classList.contains('hero-content')) {
+                        el.style.transform = `translateY(${yPos}px)`;
+                    }
+                });
+                
+                ticking = false;
+            });
+            
+            ticking = true;
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initWebGL();
     simulateLoading();
@@ -180,6 +285,14 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             nav.classList.add('visible');
             contentOverlay.classList.add('visible');
+            
+            const heroSection = document.querySelector('.hero-section');
+            heroSection.classList.add('visible');
+            
+            handleSectionScroll();
+            initSmoothScroll();
+            initProjectCards();
+            parallaxEffect();
         }, 500);
     });
 });
