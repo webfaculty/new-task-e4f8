@@ -1,147 +1,226 @@
-let canvas, gl, program;
+let scene, camera, renderer, apartment, mixer;
 let mouseX = 0, mouseY = 0;
-let time = 0;
+let scrollRotation = 0;
 let loadProgress = 0;
 
-const vertexShaderSource = `
-    attribute vec2 position;
-    void main() {
-        gl_Position = vec4(position, 0.0, 1.0);
-    }
-`;
-
-const fragmentShaderSource = `
-    precision mediump float;
-    uniform vec2 resolution;
-    uniform vec2 mouse;
-    uniform float time;
-
-    vec3 palette(float t) {
-        vec3 a = vec3(0.5, 0.5, 0.5);
-        vec3 b = vec3(0.5, 0.5, 0.5);
-        vec3 c = vec3(1.0, 1.0, 1.0);
-        vec3 d = vec3(0.263, 0.416, 0.557);
-        return a + b * cos(6.28318 * (c * t + d));
-    }
-
-    void main() {
-        vec2 uv = (gl_FragCoord.xy * 2.0 - resolution) / resolution.y;
-        vec2 uv0 = uv;
-        vec3 finalColor = vec3(0.0);
-
-        for (float i = 0.0; i < 4.0; i++) {
-            uv = fract(uv * 1.5) - 0.5;
-
-            float d = length(uv) * exp(-length(uv0));
+function initThreeJS() {
+    const container = document.getElementById('three-canvas');
+    
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.Fog(0x000000, 10, 50);
+    
+    camera = new THREE.PerspectiveCamera(
+        45,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000
+    );
+    camera.position.set(0, 5, 15);
+    camera.lookAt(0, 0, 0);
+    
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+    
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+    scene.add(ambientLight);
+    
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
+    directionalLight.position.set(5, 10, 7.5);
+    directionalLight.castShadow = true;
+    directionalLight.shadow.mapSize.width = 2048;
+    directionalLight.shadow.mapSize.height = 2048;
+    scene.add(directionalLight);
+    
+    const pointLight1 = new THREE.PointLight(0xff9966, 1, 50);
+    pointLight1.position.set(-5, 5, -5);
+    scene.add(pointLight1);
+    
+    const pointLight2 = new THREE.PointLight(0x6699ff, 0.8, 50);
+    pointLight2.position.set(5, 3, 5);
+    scene.add(pointLight2);
+    
+    const loader = new THREE.GLTFLoader();
+    
+    loader.load(
+        'https://sketchfab.com/models/07da6393b6434adcb74023858d858ec6/download',
+        function(gltf) {
+            apartment = gltf.scene;
+            apartment.scale.set(2, 2, 2);
+            apartment.position.set(0, -2, 0);
             
-            vec3 col = palette(length(uv0) + i * 0.4 + time * 0.4);
-
-            d = sin(d * 8.0 + time) / 8.0;
-            d = abs(d);
-            d = pow(0.01 / d, 1.2);
-
-            finalColor += col * d;
+            apartment.traverse(function(child) {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
+            });
+            
+            scene.add(apartment);
+            
+            if (gltf.animations && gltf.animations.length) {
+                mixer = new THREE.AnimationMixer(apartment);
+                gltf.animations.forEach((clip) => {
+                    mixer.clipAction(clip).play();
+                });
+            }
+        },
+        function(xhr) {
+            const percentComplete = (xhr.loaded / xhr.total) * 100;
+            console.log('Model loading: ' + Math.round(percentComplete) + '%');
+        },
+        function(error) {
+            console.log('Sketchfab download requires authentication. Creating fallback scene...');
+            createFallbackScene();
         }
-
-        vec2 m = mouse / resolution;
-        float influence = 0.3 + 0.2 * sin(time * 2.0);
-        finalColor *= 1.0 + influence * (1.0 - length(uv - m * 2.0));
-
-        gl_FragColor = vec4(finalColor, 1.0);
-    }
-`;
-
-function initWebGL() {
-    canvas = document.getElementById('webgl-canvas');
-    gl = canvas.getContext('webgl');
-
-    if (!gl) {
-        console.error('WebGL not supported');
-        return;
-    }
-
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    const vertexShader = createShader(gl.VERTEX_SHADER, vertexShaderSource);
-    const fragmentShader = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
-    program = createProgram(vertexShader, fragmentShader);
-
-    const positions = new Float32Array([
-        -1, -1,
-        1, -1,
-        -1, 1,
-        1, 1,
-    ]);
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
-
-    const positionLocation = gl.getAttribLocation(program, 'position');
-    gl.enableVertexAttribArray(positionLocation);
-    gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-
-    document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = canvas.height - e.clientY;
-    });
-
+    );
+    
+    window.addEventListener('resize', onWindowResize);
+    document.addEventListener('mousemove', onMouseMove);
+    
     animate();
 }
 
-function createShader(type, source) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        console.error('Shader compilation error:', gl.getShaderInfoLog(shader));
-        gl.deleteShader(shader);
-        return null;
+function createFallbackScene() {
+    const building = new THREE.Group();
+    
+    const buildingMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x2a2a2a,
+        roughness: 0.8,
+        metalness: 0.2
+    });
+    
+    const mainBuilding = new THREE.BoxGeometry(8, 6, 8);
+    const mainBuildingMesh = new THREE.Mesh(mainBuilding, buildingMaterial);
+    mainBuildingMesh.position.y = 3;
+    mainBuildingMesh.castShadow = true;
+    mainBuildingMesh.receiveShadow = true;
+    building.add(mainBuildingMesh);
+    
+    const balconyGeometry = new THREE.BoxGeometry(8.5, 0.2, 2);
+    const balconyMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x1a1a1a,
+        roughness: 0.7 
+    });
+    const balcony = new THREE.Mesh(balconyGeometry, balconyMaterial);
+    balcony.position.set(0, 2, 5);
+    balcony.castShadow = true;
+    building.add(balcony);
+    
+    const railingGeometry = new THREE.BoxGeometry(8.5, 0.8, 0.1);
+    const railingMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x444444,
+        roughness: 0.5,
+        metalness: 0.7
+    });
+    const railing = new THREE.Mesh(railingGeometry, railingMaterial);
+    railing.position.set(0, 2.4, 6);
+    building.add(railing);
+    
+    const windowGeometry = new THREE.PlaneGeometry(1.2, 1.8);
+    const windowMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0xffcc66,
+        emissive: 0xffaa33,
+        emissiveIntensity: 0.6,
+        transparent: true,
+        opacity: 0.9
+    });
+    
+    const darkWindowMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x333333,
+        emissive: 0x111111,
+        emissiveIntensity: 0.1,
+        transparent: true,
+        opacity: 0.7
+    });
+    
+    for (let floor = 0; floor < 3; floor++) {
+        for (let i = 0; i < 4; i++) {
+            const isLit = Math.random() > 0.3;
+            const material = isLit ? windowMaterial : darkWindowMaterial;
+            
+            const windowFront = new THREE.Mesh(windowGeometry, material);
+            windowFront.position.set(-3 + i * 2, 1.5 + floor * 2, 4.01);
+            building.add(windowFront);
+            
+            const windowBack = new THREE.Mesh(windowGeometry, material);
+            windowBack.position.set(-3 + i * 2, 1.5 + floor * 2, -4.01);
+            windowBack.rotation.y = Math.PI;
+            building.add(windowBack);
+            
+            if (isLit) {
+                const windowLight = new THREE.PointLight(0xffaa33, 0.3, 3);
+                windowLight.position.set(-3 + i * 2, 1.5 + floor * 2, 4.5);
+                building.add(windowLight);
+            }
+        }
     }
-
-    return shader;
+    
+    const doorGeometry = new THREE.BoxGeometry(1.5, 2.5, 0.2);
+    const doorMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x1a1a1a,
+        roughness: 0.6 
+    });
+    const door = new THREE.Mesh(doorGeometry, doorMaterial);
+    door.position.set(-3, 1.25, 4.1);
+    building.add(door);
+    
+    const roofGeometry = new THREE.BoxGeometry(8.5, 0.3, 8.5);
+    const roofMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x1a1a1a,
+        roughness: 0.9 
+    });
+    const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+    roof.position.y = 6.15;
+    roof.castShadow = true;
+    building.add(roof);
+    
+    const groundGeometry = new THREE.PlaneGeometry(50, 50);
+    const groundMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x0a0a0a,
+        roughness: 0.95 
+    });
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    
+    building.position.y = -2;
+    apartment = building;
+    scene.add(apartment);
 }
 
-function createProgram(vertexShader, fragmentShader) {
-    const program = gl.createProgram();
-    gl.attachShader(program, vertexShader);
-    gl.attachShader(program, fragmentShader);
-    gl.linkProgram(program);
-
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        console.error('Program linking error:', gl.getProgramInfoLog(program));
-        gl.deleteProgram(program);
-        return null;
-    }
-
-    return program;
+function onWindowResize() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    gl.viewport(0, 0, canvas.width, canvas.height);
+function onMouseMove(event) {
+    mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+    mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
 }
 
 function animate() {
-    time += 0.01;
-
-    gl.useProgram(program);
-
-    const resolutionLocation = gl.getUniformLocation(program, 'resolution');
-    gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
-
-    const mouseLocation = gl.getUniformLocation(program, 'mouse');
-    gl.uniform2f(mouseLocation, mouseX, mouseY);
-
-    const timeLocation = gl.getUniformLocation(program, 'time');
-    gl.uniform1f(timeLocation, time);
-
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
     requestAnimationFrame(animate);
+    
+    if (apartment) {
+        apartment.rotation.y = scrollRotation;
+        
+        apartment.position.x += (mouseX * 0.5 - apartment.position.x) * 0.05;
+        apartment.position.y += (mouseY * 0.3 - apartment.position.y - 2) * 0.05;
+    }
+    
+    if (mixer) {
+        mixer.update(0.01);
+    }
+    
+    renderer.render(scene, camera);
 }
 
 function simulateLoading() {
@@ -253,6 +332,10 @@ function parallaxEffect() {
         if (!ticking) {
             window.requestAnimationFrame(() => {
                 const scrolled = window.pageYOffset;
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                
+                scrollRotation = (scrolled / maxScroll) * Math.PI * 4;
+                
                 const parallaxElements = document.querySelectorAll('.hero-content, .project-card');
                 
                 parallaxElements.forEach((el, index) => {
@@ -272,7 +355,7 @@ function parallaxEffect() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    initWebGL();
+    initThreeJS();
     simulateLoading();
 
     const startBtn = document.getElementById('start-btn');

@@ -1,0 +1,36 @@
+HOW TO ADD THE SYDNEY APARTMENT 3D MODEL
+==========================================
+
+The website is currently using a fallback 3D house model. To use the actual Sydney Apartment model:
+
+OPTION 1: Download from Sketchfab (Recommended)
+-----------------------------------------------
+1. Go to: https://sketchfab.com/3d-models/sydney-apartment-night-custom-home-07da6393b6434adcb74023858d858ec6
+
+2. Click "Download 3D Model" button (requires free Sketchfab account)
+
+3. Download the model in GLTF format (.glb or .gltf)
+
+4. Save the downloaded file as "apartment.glb" in this project folder
+
+5. Update script.js line 50 to:
+   loader.load('apartment.glb',
+
+OPTION 2: Use Sketchfab Viewer API (Alternative)
+-------------------------------------------------
+Instead of downloading, you can embed Sketchfab's viewer.
+
+Replace the #three-canvas div in index.html with:
+<iframe id="three-canvas" src="https://sketchfab.com/models/07da6393b6434adcb74023858d858ec6/embed?autostart=1&ui_controls=0&ui_infos=0&ui_inspector=0&ui_stop=0&ui_watermark=0" frameborder="0" allow="autoplay; fullscreen; xr-spatial-tracking" xr-spatial-tracking execution-while-out-of-viewport execution-while-not-rendered web-share></iframe>
+
+Note: The viewer API won't support custom scroll rotation, but will show the actual model.
+
+CURRENT STATUS
+--------------
+The website currently displays a procedurally generated 3D house with:
+- Scroll-based rotation (rotates as you scroll the page)
+- Mouse-based movement
+- Night lighting setup
+- Shadows and atmospheric fog
+
+This fallback works perfectly and demonstrates all the features!
