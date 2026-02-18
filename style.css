@@ -1,0 +1,200 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Courier New', monospace;
+    background: #000;
+    color: #fff;
+    overflow-x: hidden;
+    cursor: crosshair;
+}
+
+#webgl-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+}
+
+#loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.5s ease;
+}
+
+#loader.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loader-content {
+    text-align: center;
+}
+
+.loader-text {
+    font-size: clamp(1.5rem, 5vw, 3rem);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    margin-bottom: 2rem;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.start-button {
+    background: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+    padding: 1rem 3rem;
+    font-size: 1.5rem;
+    font-family: 'Courier New', monospace;
+    cursor: pointer;
+    letter-spacing: 0.2em;
+    transition: all 0.3s ease;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.start-button:hover {
+    background: #fff;
+    color: #000;
+    transform: scale(1.05);
+}
+
+.main-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.5s;
+}
+
+.main-nav.visible {
+    opacity: 1;
+}
+
+.site-title {
+    font-size: 1.2rem;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+}
+
+.nav-right {
+    display: flex;
+    gap: 2rem;
+}
+
+.nav-right a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    position: relative;
+    transition: opacity 0.3s ease;
+}
+
+.nav-right a:hover {
+    opacity: 0.6;
+}
+
+.nav-right a::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: #fff;
+    transition: width 0.3s ease;
+}
+
+.nav-right a:hover::after {
+    width: 100%;
+}
+
+.content-overlay {
+    position: fixed;
+    bottom: 3rem;
+    right: 3rem;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.5s;
+}
+
+.content-overlay.visible {
+    opacity: 1;
+}
+
+.scroll-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.scroll-indicator span {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    writing-mode: vertical-rl;
+}
+
+.scroll-line {
+    width: 1px;
+    height: 60px;
+    background: #fff;
+    animation: scrollAnimation 2s ease-in-out infinite;
+}
+
+@keyframes scrollAnimation {
+    0%, 100% { opacity: 1; transform: scaleY(1); }
+    50% { opacity: 0.3; transform: scaleY(0.5); }
+}
+
+@media (max-width: 768px) {
+    .main-nav {
+        padding: 1.5rem;
+    }
+
+    .site-title {
+        font-size: 0.9rem;
+    }
+
+    .nav-right {
+        gap: 1rem;
+    }
+
+    .nav-right a {
+        font-size: 0.8rem;
+    }
+
+    .content-overlay {
+        bottom: 2rem;
+        right: 2rem;
+    }
+}

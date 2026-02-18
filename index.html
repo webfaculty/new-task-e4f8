@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="loader">
+        <div class="loader-content">
+            <h1 class="loader-text">COOKING YOUR RAMEN... <span id="progress">0</span>%</h1>
+            <button id="start-btn" class="start-button" style="display: none;">START</button>
+        </div>
+    </div>
+
+    <canvas id="webgl-canvas"></canvas>
+
+    <nav class="main-nav">
+        <div class="nav-left">
+            <h2 class="site-title">CREATIVE PORTFOLIO</h2>
+        </div>
+        <div class="nav-right">
+            <a href="#about">ABOUT</a>
+            <a href="#work">WORK</a>
+            <a href="#contact">CONTACT</a>
+        </div>
+    </nav>
+
+    <div class="content-overlay">
+        <div class="scroll-indicator">
+            <span>SCROLL</span>
+            <div class="scroll-line"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
